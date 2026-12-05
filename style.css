@@ -146,6 +146,7 @@ body.about-open #foot { max-width: 760px; padding-left: 0; padding-right: 0; }
 .about h2 { font-size: 19px; margin: 30px 0 8px; }
 .about li { margin: 6px 0; }
 .about td { vertical-align: top; padding: 8px; }
+textarea.prompt { min-height: 460px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
 
 #foot { margin-top: 28px; padding-top: 12px; padding-bottom: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 #foot a { color: var(--accent); }

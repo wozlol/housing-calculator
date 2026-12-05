@@ -996,7 +996,8 @@
     h += '<li><b>Partners get back.</b> The program buys a share of a budget line from a partner, such as rent or meals. Partners also give each other business. This is how a partner that gives earns it back.</li>'
     h += '<li><b>Flow map.</b> Left side: what each partner puts in. Right side: the business each partner gets back and its net. Both sides always add up to the same total. Red means not covered yet.</li>'
     h += '<li><b>Rules.</b> Six fair play rules are checked on every change. Three more are built into the math and cannot be turned off.</li>'
-    h += '<li><b>Plan code.</b> A 12-character code made from every number in the budget and the plan. Change one dollar and the code changes.</li></ol>'
+    h += '<li><b>Plan code.</b> A 12-character code made from every number in the budget and the plan. Change one dollar and the code changes.</li>' +
+      '<li><b>Prompt.</b> Copies the plan, the rules and the open business into a prompt for your AI assistant. It then works with you, in chat or by voice, on a deal where what you put in comes back as business through another partner.</li></ol>'
 
     h += '<h2>The Rules</h2><table><tbody>'
     const rules = [
@@ -1036,6 +1037,83 @@
     $('#tab-about').innerHTML = h
   }
 
+  // ---------- prompt for an AI assistant ----------
+  function promptText() {
+    const r = ar(), s = active(), pl = state.plan
+    const p = r.ok ? pcalc() : null
+    const L = []
+    const add = t => L.push(t)
+    add('You are my partnership advisor for the Las Vegas Family Housing and Partners Calculator (https://woz.lol/housing/). A group of organizations is planning to house unhoused families in Las Vegas together. I am a stakeholder who may join.')
+    add('')
+    add('Your Goal')
+    add('Help me find a way to contribute that I can afford, and show me how that contribution comes back to my organization as real business through cooperation with another partner in this plan. Families must be housed first. My return comes from that cooperation, never from the families.')
+    add('')
+    add('How to Work with Me')
+    add('1. Start by asking which organization I represent, what kind of stakeholder I am, and what I could put in: cash, goods or services. Ask one question at a time.')
+    add('2. Read the plan below. Find the open business, the funding gap and the partners who are behind.')
+    add('3. Propose specific deals with dollar amounts: what I put in, what business I get back, and from which partner. Show my net: business back minus what I put in.')
+    add('4. Show how each deal also helps another partner and the families, so everyone can see the cooperation.')
+    add('5. Check every proposal against the rules below. Say plainly if a deal breaks one.')
+    add('6. When we agree, list the deals in the format of the calculator tables so I can enter them: What Partners Put In (partner, kind, budget line it replaces, amount, status), Business the Program Buys from Partners (budget line, partner, share percent), Business Partners Give Each Other (from, to, what, amount).')
+    add('')
+    add('Rules the Plan Must Follow')
+    add('- Families never pay. Counseling of every kind is free and never a condition of getting or keeping housing (Housing First).')
+    add('- Families first: partner deals must cover the full funding required.')
+    add('- Every dollar given lands in exactly one place, and nothing is counted twice.')
+    add(`- No single partner may win more than ${p ? num(p.cap) : num(HC.read(pl.cap).n)} percent of program spending.`)
+    add('- Only signed deals with a document count. Business back means real contracts, orders or bookings. Estimated savings, such as fewer emergency visits, never count.')
+    add('- Every price the program pays needs a local quote or published reference.')
+    add('- Money above the funding required stays with families for housing continuity.')
+    add('- This is planning only. It is not legal or financial advice. Each deal needs a written agreement reviewed by each party. Do not invent commitments from any real organization.')
+    add('')
+    add(`The Plan Now (Plan Code ${HP.planCode(s, pl)}, Housing Type ${s.name}, Period ${num(r.cap.M)} Months)`)
+    if (r.demo.length || pl.gifts.some(g => g.note === HP.DEMO_NOTE)) add('Note: this plan contains demonstration values and invented partners. Treat them as an example, not real prices or commitments.')
+    if (!r.ok) {
+      add('The budget has invalid entries, so totals are not available yet.')
+      return L.join('\n')
+    }
+    add(`- Families housed: ${num(r.avgFamilies)} on average, ${num(r.avgRes)} people, in ${num(r.cap.U, 0)} homes.`)
+    add(`- Funding required: ${money(r.K)}${r.complete ? '' : ' (known costs only, some budget lines are still blank)'}.`)
+    add(`- Covered by ${p.promised ? 'signed and promised' : 'signed'} partner deals: ${money(p.K - p.gap)}. Funding gap: ${money(p.gap)}.${p.surplus > 0.5 ? ' Surplus kept for families: ' + money(p.surplus) + '.' : ''}`)
+    add('')
+    add('Budget Lines, What Is Taken and What Is Still Open Business')
+    p.lines.filter(l => l.amount > 0.5).sort((a, b) => b.amount - a.amount).forEach(l => {
+      add(`- ${l.label}: ${money(l.amount)}. Bought from partners ${money(l.bought)}, donated ${money(l.inkind)}, open ${money(l.open)}. Price source: ${HC.STATUS_LABEL[l.st]}.`)
+    })
+    add('')
+    add('Partners')
+    if (!p.parties.length) add('- None yet.')
+    p.parties.forEach(q => {
+      const where = q.state === 'funder' ? 'public funder, gives by mission' : (q.state === 'behind' ? 'behind' : q.state)
+      add(`- ${q.name} (${q.role}): puts in ${money(q.gives)}, gets back ${money(q.gets)}, net ${signed(q.net)}, ${where}.`)
+    })
+    const st = x => HP.DEAL_STATUS[x] || x
+    if (pl.gifts.length || pl.buys.length || pl.deals.length) {
+      add('')
+      add('Deals on the Table')
+      pl.gifts.forEach(g => add(`- ${pname(g.party)} puts in ${HP.GIFT_KIND[g.kind] || 'Cash'} ${money(HC.read(g.amount).n)}${g.kind === 'inkind' ? ' replacing ' + ((p.lines.find(l => l.key === g.line) || {}).label || 'a budget line') : ''}. ${st(g.status)}.`))
+      pl.buys.forEach(b => { const l = p.lines.find(x => x.key === b.line); add(`- The program buys ${HC.read(b.share).n}% of ${l ? l.label : 'a budget line'} from ${pname(b.party)}. ${st(b.status)}.`) })
+      pl.deals.forEach(d => add(`- ${pname(d.from)} gives ${pname(d.to)} business: ${d.what || 'a deal'}, ${money(HC.read(d.amount).n)}. ${st(d.status)}.`))
+    }
+    add('')
+    add('Fair Play Rules Right Now')
+    p.rules.forEach(x => add(`- ${x.pass ? 'Pass' : 'Fail'}: ${x.label}.`))
+    add('')
+    add('Begin by asking me who I am.')
+    return L.join('\n')
+  }
+  function renderPrompt() {
+    const back = '<button type="button" class="primary" data-act="aboutback">Back</button>'
+    let h = '<div class="about">'
+    h += `<p>${back}</p><h1>Las Vegas Family Housing and Partners Calculator</h1><p class="muted">Prompt for Your AI Assistant</p>`
+    h += '<p>Copy this prompt and paste it into the AI assistant you use. It holds the plan exactly as it stands now, the rules, and the open business. The assistant then works with you, in chat or by voice, on how your organization can help house families and get that value back as business through another partner in the plan.</p>'
+    h += '<p><button type="button" class="primary" data-act="copyprompt">Copy Prompt</button> <span class="small muted" id="prompt-note"></span></p>'
+    h += `<textarea id="prompt-text" class="prompt" readonly aria-label="Prompt">${esc(promptText())}</textarea>`
+    h += '<p class="small muted">The prompt holds the numbers and partner names in this plan, never family information. Check what you paste before you share it with any service.</p>'
+    h += `<p>${back}</p></div>`
+    $('#tab-prompt').innerHTML = h
+  }
+
   // ---------- print summary ----------
   function summaryHTML() {
     const r = ar()
@@ -1063,12 +1141,14 @@
   // ---------- rendering control ----------
   let aboutFrom = 'partners', aboutY = 0
   function showTab(t) {
-    if (t === 'about' && tab !== 'about') { aboutFrom = tab; aboutY = window.scrollY }
-    document.body.classList.toggle('about-open', t === 'about')
+    const page = t === 'about' || t === 'prompt'
+    if (page && tab !== 'about' && tab !== 'prompt') { aboutFrom = tab; aboutY = window.scrollY }
+    document.body.classList.toggle('about-open', page)
     tab = t
     $$('nav#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t ? 'true' : 'false'))
     $$('.tab').forEach(x => { x.hidden = x.id !== 'tab-' + t })
     if (t === 'about') { renderAbout(); window.scrollTo(0, 0) }
+    else if (t === 'prompt') { renderPrompt(); window.scrollTo(0, 0) }
     else if (t === 'partners') renderPartners()
     else if (t === 'results') renderResults()
     else if (t === 'assume') renderAssume()
@@ -1154,6 +1234,14 @@
     const act = el.dataset.act
     if (!act) return
     if (act === 'aboutback') { showTab(aboutFrom); window.scrollTo(0, aboutY); return }
+    if (act === 'copyprompt') {
+      const ta = $('#prompt-text'), note = $('#prompt-note')
+      const done = () => { note.textContent = 'Copied. Paste it into your AI assistant.' }
+      const manual = () => { ta.focus(); ta.select(); note.textContent = 'Press Command C or Control C to copy.' }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, manual)
+      else manual()
+      return
+    }
     const s = active()
     if (act === 'pin') {
       const r = ar()
