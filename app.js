@@ -2,7 +2,7 @@
   'use strict'
   const HC = window.HC
   const HP = window.HP
-  const KEY = 'hc-v1'
+  const KEY = 'hc-v2'
   const SCENS = ['apartments', 'motel', 'prefab']
 
   const $ = (s, r) => (r || document).querySelector(s)
@@ -973,7 +973,7 @@
     ]
     const back = '<button type="button" class="primary" data-act="aboutback">Back</button>'
     let h = '<div class="about">'
-    h += `<p>${back}</p><h1>About this calculator</h1>`
+    h += `<p>${back}</p><h1>Las Vegas Family Housing and Partners Calculator</h1><p class="muted">About and how to use</p>`
     h += '<h2>What this is</h2>'
     h += '<p><b>One shared calculator that shows how a group of Las Vegas organizations can house unhoused families together, with each partner either coming out ahead in business or giving by choice. Every dollar is named, sourced and checked by fixed rules, so no single partner can quietly take more than its share.</b></p>'
     h += '<p>It covers the full cost of a family housing program: homes, meals, staff, childcare, school transport, repairs, reserves, and counseling of every kind. Then it shows who pays for each part and who gets the business.</p>'

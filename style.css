@@ -138,7 +138,8 @@ ul.rules { list-style: none; padding: 0; margin: 6px 0; }
 ul.rules li { margin: 7px 0; }
 .lock { color: var(--accent); font-weight: 700; }
 
-body.about-open header, body.about-open nav#tabs, body.about-open #banner, body.about-open #foot { display: none; }
+body.about-open header, body.about-open nav#tabs, body.about-open #banner { display: none; }
+body.about-open #foot { max-width: 760px; padding-left: 0; padding-right: 0; }
 .about { max-width: 760px; margin: 0 auto; padding: 24px 0 48px; font-size: 16px; line-height: 1.6; }
 .about h1 { font-size: 26px; margin: 18px 0 8px; }
 .about h2 { font-size: 19px; margin: 30px 0 8px; }
