@@ -1,4 +1,4 @@
-/* Housing and Meals Pilot Budget Calculator: calculation engine.
+/* Family Housing Calculator: budget engine.
    No page code in this file. It runs in the browser and in Node, so the same math is checked in both. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory()
@@ -21,20 +21,22 @@
     unitMonth: 'per unit, per month',
     month: 'fixed, per month',
     residentDay: 'per resident day',
+    familyMonth: 'per family housed, per month',
     once: 'one time, total',
     unitOnce: 'one time, per unit'
   }
   const GROUPS = {
     housing: 'Housing, recurring',
     other: 'Other operating, recurring',
+    family: 'Family services and counseling, recurring',
     transition: 'Housing continuity',
     startup: 'Startup and capital, one time',
     deposit: 'Refundable deposits, cash held'
   }
 
   const INPUTS = [
-    { key: 'U', label: 'Units leased', unit: 'units', rule: 'int1' },
-    { key: 'P', label: 'Residents per occupied unit', unit: 'residents', rule: 'pos' },
+    { key: 'U', label: 'Homes leased', unit: 'homes, one family per home', rule: 'int1' },
+    { key: 'P', label: 'People per family', unit: 'residents, adults and children', rule: 'pos' },
     { key: 'O', label: 'Average occupancy', unit: 'percent', rule: 'pct' },
     { key: 'M', label: 'Duration', unit: 'months', rule: 'pos' },
     { key: 'mealsPerDay', label: 'Meals per resident per day', unit: 'meals per resident day', rule: 'nonneg' },
@@ -59,7 +61,8 @@
     { id: 'approvals', label: 'Zoning and approvals needed, and their status' },
     { id: 'utilities', label: 'Utilities and internet available or connectable' },
     { id: 'access', label: 'Accessibility checked for residents who need it' },
-    { id: 'fit', label: 'Fit for the residents this pilot serves' },
+    { id: 'fit', label: 'Enough bedrooms for the families served' },
+    { id: 'school', label: 'Near schools, childcare and transit' },
     { id: 'sanitation', label: 'Cleaning, repair and turnover plan' },
     { id: 'owner', label: 'Owner or landlord willing, in writing' },
     { id: 'quotes', label: 'Cost lines backed by local quotes' }
@@ -108,6 +111,18 @@
     ['financing', 'housing', 'Recurring financing cost (interest and fees only)', 'month']
   ]
 
+  // Family services. Counseling of every kind is free to families and never a condition of housing.
+  const FAMILY_LINES = [
+    ['childcare', 'Childcare'],
+    ['schoolTransport', 'School transport'],
+    ['counselOutside', 'Outside counseling sessions, free to families, never required']
+  ]
+  const COUNSEL_STAFF = [
+    ['counselSubstance', 'Counseling: drug and alcohol, free, never required'],
+    ['counselMental', 'Counseling: mental health and family, free, never required'],
+    ['counselMoney', 'Counseling: money, jobs and benefits, free, never required']
+  ]
+
   function makeScenario(kind, demo) {
     const s = { kind, name: SCEN_NAMES[kind], inputs: {}, lines: [], staff: [] }
     INPUTS.forEach(m => { s.inputs[m.key] = newField() })
@@ -120,11 +135,13 @@
     s.lines.push(mkLine('otherRecurring', 'other', 'Other recurring costs', 'month'))
     s.lines.push(mkLine('furnishings', 'startup', 'Furnishings, equipment and setup', 'once'))
     s.lines.push(mkLine('deposits', 'deposit', 'Refundable deposits', 'once'))
+    FAMILY_LINES.forEach(d => s.lines.push(mkLine(d[0], 'family', d[1], 'familyMonth')))
     s.lines.push(mkLine('transition', 'transition', 'Support or transition costs so residents do not lose housing abruptly when the period ends', 'once'))
     s.staff.push(mkStaff('support', 'Resident support'))
     s.staff.push(mkStaff('peer', 'Peer support'))
     s.staff.push(mkStaff('property', 'Property coordination'))
     s.staff.push(mkStaff('food', 'Food handling'))
+    COUNSEL_STAFF.forEach(d => s.staff.push(mkStaff(d[0], d[1])))
     if (demo) applyDemo(s, kind)
     return s
   }
@@ -135,7 +152,7 @@
 
   function applyDemo(s, kind) {
     const base = { U: 10, P: 1, O: 80, M: 12, mealsPerDay: 1, donatedShare: 0, costPerMeal: 5, supplementsPerDay: 0, foodLogisticsMonthly: 0, X: 3000, R: 10000, T: 0, F: 200000 }
-    const lv = { rent: 1000, utilities: 0, insurance: 0, admin: 0, maintenance: 0, otherRecurring: 0, transition: 0, furnishings: 10000, deposits: 0 }
+    const lv = { rent: 1000, utilities: 0, insurance: 0, admin: 0, maintenance: 0, otherRecurring: 0, transition: 0, furnishings: 10000, deposits: 0, childcare: 0, schoolTransport: 0, counselOutside: 0 }
     const notes = {}
     if (kind === 'motel') {
       base.O = 90
@@ -174,6 +191,9 @@
       ['Funding', 'Money set aside for housing continuity after the period ends'],
       ['Resident support', 'Support staff hired or assigned, with coverage hours set'],
       ['Resident support', 'Way to help residents complete required paperwork'],
+    ['Counseling', 'Counseling of every kind offered free, and never a condition of housing or of staying housed'],
+    ['Family services', 'Childcare and school transport arranged for every child'],
+    ['Partners', 'Each partner deal signed, with the document filed and its plan code noted'],
       ['Rent payment', 'Who pays rent, and on what day each month'],
       ['Repairs', 'Repair reserve funded and held'],
       ['Repairs', 'Repair vendor and response time agreed'],
@@ -208,7 +228,8 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)) }
 
   // ---------- the calculation ----------
-  function factor(basis, U, M, resDays) {
+  function factor(basis, U, M, resDays, fams) {
+    if (basis === 'familyMonth') return fams * M
     if (basis === 'unitMonth') return U * M
     if (basis === 'month') return M
     if (basis === 'residentDay') return resDays
@@ -260,6 +281,7 @@
     const U = n.U, P = n.P, O = n.O / 100, M = n.M
     const D = 365 * M / 12
     const avgRes = U * P * O
+    const avgFamilies = U * O
     const resMonths = avgRes * M
     const resDays = avgRes * D
 
@@ -269,7 +291,7 @@
     s.lines.forEach(l => {
       const key = 'line:' + l.id
       const v = rd(key, l.label, l.v, 'nonneg', l.req, l.st)
-      const amt = v * factor(l.basis, U, M, resDays)
+      const amt = v * factor(l.basis, U, M, resDays, avgFamilies)
       amounts[key] = amt
       items.push({ key, label: l.label, group: l.group, amount: amt, st: l.st, src: l.src, hasValue: read(l.v).k === 'ok' })
       if (l.group === 'startup') S += amt
@@ -331,7 +353,7 @@
       complete: Object.keys(errors).length === 0 && unknown.length === 0,
       capKnown,
       cap: { U, P, O: n.O, M },
-      D, avgRes, resMonths, resDays,
+      D, avgRes, avgFamilies, resMonths, resDays,
       mealsRequired, purchasedMeals, mealCost, supplements, logistics,
       staffTotal, totalFte,
       A, S, H, X, R: Rr, T: n.T, C, E, B, G, K, unspentReserve,
@@ -434,6 +456,6 @@
   return {
     STATUSES, STATUS_LABEL, STATUS_RANK, BASES, GROUPS, INPUTS, INPUT_META, WS_ITEMS, WS_VALUES, SCEN_NAMES,
     read, check, makeScenario, makeWorksheet, defaultChecklist, metaObj, getV, setV, clone,
-    calc, sensitivity, closeGap, wsUnknownCount, newField, mkLine, mkStaff
+    calc, sensitivity, closeGap, wsUnknownCount, newField, mkLine, mkStaff, FAMILY_LINES, COUNSEL_STAFF
   }
 }))

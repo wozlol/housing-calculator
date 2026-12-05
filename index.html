@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Las Vegas Housing and Meals Pilot Budget Calculator</title>
+<title>Las Vegas Family Housing and Partners Calculator</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,8 +12,9 @@
 <header id="top">
   <div class="wrap">
     <div class="titlebar">
-      <h1>Las Vegas Housing and Meals Pilot Budget Calculator</h1>
+      <h1>Las Vegas Family Housing and Partners Calculator</h1>
       <div class="tools">
+        <button type="button" class="primary" data-tab="about">About and how to use</button>
         <button type="button" id="btn-demo">Load demonstration</button>
         <button type="button" id="btn-blank">Start blank planning</button>
         <button type="button" id="btn-undo" hidden>Undo</button>
@@ -34,7 +35,8 @@
 </header>
 
 <nav id="tabs" class="wrap" aria-label="Sections">
-  <button type="button" data-tab="results">Results and decisions</button>
+  <button type="button" data-tab="partners">Partners and flow map</button>
+  <button type="button" data-tab="results">Budget results</button>
   <button type="button" data-tab="assume">Assumptions</button>
   <button type="button" data-tab="compare">Compare housing</button>
   <button type="button" data-tab="sources">Sources and open questions</button>
@@ -45,7 +47,10 @@
 <main id="main" class="wrap">
   <div id="banner"></div>
 
-  <section id="tab-results" class="tab">
+  <section id="tab-about" class="tab" hidden></section>
+  <section id="tab-partners" class="tab"></section>
+
+  <section id="tab-results" class="tab" hidden>
     <div class="howto" id="howto"></div>
     <div id="r-head"></div>
     <div id="r-actions"></div>
@@ -63,11 +68,12 @@
   <section id="tab-math" class="tab" hidden></section>
 </main>
 
-<footer class="wrap" id="foot">Built by <a href="https://woz.lol" target="_blank" rel="noopener">woz.lol</a>. Planning tool only. No resident information is collected.</footer>
+<footer class="wrap" id="foot">Built by <a href="https://woz.lol" target="_blank" rel="noopener">woz.lol</a>. Planning tool only. No family information is collected.</footer>
 
 <div id="printOnly"></div>
 
 <script src="calc.js"></script>
+<script src="partners.js"></script>
 <script src="checks.js"></script>
 <script src="app.js"></script>
 </body>

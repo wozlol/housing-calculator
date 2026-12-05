@@ -1,9 +1,9 @@
 /* Required math checks. Run in Node with: node checks.js
    The same checks run in the page on the Math checks tab. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'))
-  else root.HCChecks = factory(root.HC)
-}(typeof self !== 'undefined' ? self : this, function (HC) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./calc.js'), require('./partners.js'))
+  else root.HCChecks = factory(root.HC, root.HP)
+}(typeof self !== 'undefined' ? self : this, function (HC, HP) {
   'use strict'
 
   function fixture() { return HC.makeScenario('apartments', true) }
@@ -129,6 +129,65 @@
     s = fixture()
     if (rentOpt && rentOpt.reachable) HC.setV(s, 'line:rent', rentOpt.to)
     t('Rent option closes the gap when applied', !!rentOpt && rentOpt.reachable && near(HC.calc(s).gap, 0, 0.5), rentOpt ? String(rentOpt.to) : 'no option')
+    // Families
+    t('Families housed = homes x occupancy (8)', near(r.avgFamilies, 8), String(r.avgFamilies))
+    s = fixture()
+    HC.setV(s, 'line:childcare', 500)
+    const rc = HC.calc(s)
+    t('Childcare $500 per family month adds $48,000 (8 families x 12 months)', near(rc.K - r.K, 48000), String(rc.K - r.K))
+    t('Counseling staff rows exist and are free to families', HC.COUNSEL_STAFF.every(c => s.staff.some(x => x.id === c[0])) && HC.COUNSEL_STAFF.every(c => /free, never required/.test(c[1])))
+
+    // Partners, demonstration plan on the demonstration budget
+    const plan = () => HP.makePlan(true)
+    const sg = HP.calc(plan(), r)
+    const party = (res, id) => res.parties.find(q => q.id === id)
+    t('Partners: signed money and goods = $169,300', near(sg.covered, 169300), String(sg.covered))
+    t('Partners: families gap with signed deals = $45,300', near(sg.gap, 45300), String(sg.gap))
+    t('Partners: the books balance (given = received)', near(sg.leftTotal, sg.rightTotal) && sg.rules.find(x => x.id === 'balance').pass, sg.leftTotal + ' vs ' + sg.rightTotal)
+    t('Partners: owner A net = +$54,000 with signed deals', near(party(sg, 'ownerA').net, 54000), String(party(sg, 'ownerA').net))
+    t('Partners: bank is behind with signed deals only', party(sg, 'bank').state === 'behind')
+    const sp = HP.calc(plan(), r, { promised: true })
+    t('Partners: with promised deals the gap is $0', near(sp.gap, 0), String(sp.gap))
+    t('Partners: owner A net = +$36,000 with promised deals', near(party(sp, 'ownerA').net, 36000), String(party(sp, 'ownerA').net))
+    t('Partners: with promised deals every partner is ahead, even or a public funder', sp.everyoneOk)
+    t('Partners: demonstration prices fail the prices rule', !sp.rules.find(x => x.id === 'prices').pass)
+    t('Partners: the books balance with promised deals', near(sp.leftTotal, sp.rightTotal), sp.leftTotal + ' vs ' + sp.rightTotal)
+    s = fixture()
+    HC.setV(s, 'line:rent', 1100)
+    const sr = HP.calc(plan(), HC.calc(s))
+    t('Partners: rent up $100 gives owner A $6,000 more business (half the homes)', near(party(sr, 'ownerA').net - party(sg, 'ownerA').net, 6000))
+    let pl = plan()
+    pl.buys.find(b => b.party === 'ownerA').share = 100
+    const so = HP.calc(pl, r)
+    t('Partners: buying rent past 100% fails Nothing counted twice', !so.rules.find(x => x.id === 'once').pass)
+    t('Partners: buying rent past 100% breaks the balance', !so.rules.find(x => x.id === 'balance').pass)
+    t('Partners: one owner with all the rent fails the cap', !so.rules.find(x => x.id === 'cap').pass)
+    pl = plan()
+    pl.gifts.find(g => g.kind === 'inkind').amount = 20000
+    t('Partners: donated meals worth more than the meal line fail Nothing counted twice', !HP.calc(pl, r).rules.find(x => x.id === 'once').pass)
+    pl = plan()
+    pl.gifts.find(g => g.party === 'county').note = ''
+    const sn = HP.calc(pl, r)
+    t('Partners: a signed deal with no document note is not counted', near(sn.covered, 59300) && !sn.rules.find(x => x.id === 'papers').pass, String(sn.covered))
+    pl = plan()
+    pl.gifts.push({ id: 'big', party: 'resort', kind: 'cash', line: '', amount: 100000, status: 'signed', note: 'test' })
+    const ss = HP.calc(pl, r)
+    t('Partners: money above the requirement becomes surplus kept for families', near(ss.surplus, 54700), String(ss.surplus))
+    t('Partners: surplus does not raise any partner net', ss.parties.every(q => q.id === 'resort' ? near(q.net, party(sg, 'resort').net - 100000) : near(q.net, party(sg, q.id).net)))
+    pl = plan()
+    pl.gifts[0].amount = -5
+    t('Partners: a negative gift is rejected', !HP.calc(pl, r).ok)
+    s = fixture()
+    HC.setV(s, 'in:O', 0)
+    const sz = HP.calc(plan(), HC.calc(s))
+    t('Partners: zero occupancy gives no NaN or infinity', [sz.covered, sz.gap, sz.leftTotal, sz.rightTotal].concat(sz.parties.map(q => q.net), sz.parties.map(q => q.capShare)).every(x => Number.isFinite(x)))
+    const c1 = HP.planCode(fixture(), plan())
+    t('Plan code is the same for the same plan', c1 === HP.planCode(fixture(), plan()), c1)
+    pl = plan()
+    pl.gifts[0].amount = 110001
+    s = fixture()
+    HC.setV(s, 'line:rent', 1001)
+    t('Plan code changes when a partner amount or a budget number changes', HP.planCode(fixture(), pl) !== c1 && HP.planCode(s, plan()) !== c1)
     return out
   }
 

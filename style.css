@@ -41,6 +41,8 @@ button.linkish { border: 0; background: none; color: var(--accent); padding: 0 4
 #strip { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 8px 0 10px; border-top: 1px solid var(--line); }
 #strip .s { min-width: 150px; }
 #strip .s b { display: block; font-size: 19px; }
+#strip .s b.bad { color: var(--bad); }
+#strip .s b.good { color: var(--good); }
 #strip .s span { font-size: 12px; color: var(--muted); }
 
 nav#tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
@@ -111,6 +113,37 @@ ol.actions .why { color: var(--muted); font-size: 13px; display: block; }
 .cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .src li { margin: 6px 0; }
 .addrow { margin-top: 6px; }
+
+.win { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #e7f6ec; border: 1px solid var(--good); }
+.code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+.card .big.code { font-size: 19px; }
+.card .bar { margin-top: 6px; min-width: 0; }
+.card .bar i { background: var(--good); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin: 6px 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; opacity: .75; }
+.mapwrap { overflow-x: auto; }
+.flowmap { width: 100%; min-width: 820px; height: auto; display: block; }
+.flowmap .rib { opacity: .5; transition: opacity .15s; }
+.flowmap.focus .rib { opacity: .08; }
+.flowmap.focus .rib.on { opacity: .85; }
+.flowmap .node { cursor: pointer; outline: none; }
+.flowmap .node:focus rect { stroke: var(--accent); stroke-width: 3; }
+.flowmap text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+.flowmap text.na, .flowmap tspan.na { font-size: 12px; fill: var(--muted); }
+.flowmap .good { fill: var(--good); font-weight: 600; }
+.flowmap .bad { fill: var(--bad); font-weight: 600; }
+.flowmap text.big { font-size: 15px; font-weight: 700; }
+.flowmap text.hd { font-size: 12px; fill: var(--muted); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+ul.rules { list-style: none; padding: 0; margin: 6px 0; }
+ul.rules li { margin: 7px 0; }
+.lock { color: var(--accent); font-weight: 700; }
+
+body.about-open header, body.about-open nav#tabs, body.about-open #banner, body.about-open #foot { display: none; }
+.about { max-width: 760px; margin: 0 auto; padding: 24px 0 48px; font-size: 16px; line-height: 1.6; }
+.about h1 { font-size: 26px; margin: 18px 0 8px; }
+.about h2 { font-size: 19px; margin: 30px 0 8px; }
+.about li { margin: 6px 0; }
+.about td { vertical-align: top; padding: 8px; }
 
 #foot { margin-top: 28px; padding-top: 12px; padding-bottom: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 #foot a { color: var(--accent); }
