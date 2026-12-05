@@ -135,7 +135,7 @@
     HC.setV(s, 'line:childcare', 500)
     const rc = HC.calc(s)
     t('Childcare $500 per family month adds $48,000 (8 families x 12 months)', near(rc.K - r.K, 48000), String(rc.K - r.K))
-    t('Counseling staff rows exist and are free to families', HC.COUNSEL_STAFF.every(c => s.staff.some(x => x.id === c[0])) && HC.COUNSEL_STAFF.every(c => /free, never required/.test(c[1])))
+    t('Counseling staff rows exist and are free to families', HC.COUNSEL_STAFF.every(c => s.staff.some(x => x.id === c[0])) && HC.COUNSEL_STAFF.every(c => /Free, Never Required/.test(c[1])))
 
     // Partners, demonstration plan on the demonstration budget
     const plan = () => HP.makePlan(true)

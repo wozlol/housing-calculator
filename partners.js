@@ -7,9 +7,9 @@
 }(typeof self !== 'undefined' ? self : this, function (HC) {
   'use strict'
 
-  const ROLES = ['Public agency', 'Resort or business', 'Property owner', 'Nonprofit', 'Health system', 'Bank or lender', 'Builder or vendor', 'Other']
-  const DEAL_STATUS = { signed: 'Signed', promised: 'Promised, not signed', idea: 'Idea' }
-  const GIFT_KIND = { cash: 'Cash', inkind: 'Goods or services' }
+  const ROLES = ['Public Agency', 'Resort or Business', 'Property Owner', 'Nonprofit', 'Health System', 'Bank or Lender', 'Builder or Vendor', 'Other']
+  const DEAL_STATUS = { signed: 'Signed', promised: 'Promised, Not Signed', idea: 'Idea' }
+  const GIFT_KIND = { cash: 'Cash', inkind: 'Goods or Services' }
   const DEMO_NOTE = 'Demonstration, invented'
 
   // ---------- plan data ----------
@@ -21,15 +21,15 @@
   }
   function applyDemo(p) {
     const party = (id, name, role, funder) => p.parties.push({ id, name, role, funder: !!funder })
-    party('county', 'County human services', 'Public agency', true)
-    party('resort', 'Resort group', 'Resort or business')
-    party('ownerA', 'Apartment owner A', 'Property owner')
-    party('ownerB', 'Apartment owner B', 'Property owner')
-    party('counsel', 'Family counseling nonprofit', 'Nonprofit')
-    party('foodbank', 'Food bank', 'Nonprofit')
-    party('bank', 'Community bank', 'Bank or lender')
-    party('hospital', 'Hospital system', 'Health system', true)
-    party('vendor', 'Furniture and repair vendor', 'Builder or vendor')
+    party('county', 'County Human Services', 'Public Agency', true)
+    party('resort', 'Resort Group', 'Resort or Business')
+    party('ownerA', 'Apartment Owner A', 'Property Owner')
+    party('ownerB', 'Apartment Owner B', 'Property Owner')
+    party('counsel', 'Family Counseling Nonprofit', 'Nonprofit')
+    party('foodbank', 'Food Bank', 'Nonprofit')
+    party('bank', 'Community Bank', 'Bank or Lender')
+    party('hospital', 'Hospital System', 'Health System', true)
+    party('vendor', 'Furniture and Repair Vendor', 'Builder or Vendor')
     let n = 0
     const gift = (party, kind, amount, status, line) => p.gifts.push({ id: 'g' + (n++), party, kind, line: line || '', amount, status, note: DEMO_NOTE })
     const buy = (line, party, share, status) => p.buys.push({ id: 'b' + (n++), line, party, share, status, note: DEMO_NOTE })
@@ -84,8 +84,8 @@
 
     function amountOf(key, v, rule) {
       const x = HC.read(v)
-      if (x.k === 'unknown') { errors[key] = 'Enter an amount'; return 0 }
-      if (x.k === 'bad') { errors[key] = 'Enter a number'; return 0 }
+      if (x.k === 'unknown') { errors[key] = 'Enter an amount.'; return 0 }
+      if (x.k === 'bad') { errors[key] = 'Enter a number.'; return 0 }
       const m = HC.check(rule, x.n)
       if (m) { errors[key] = m; return 0 }
       return x.n
@@ -97,7 +97,7 @@
       }
       return promised && f.status === 'promised'
     }
-    const name = id => (byId[id] ? byId[id].name : 'Unknown partner')
+    const name = id => (byId[id] ? byId[id].name : 'Unknown Partner')
 
     const parties = {}
     plan.parties.forEach(x => { parties[x.id] = { id: x.id, name: x.name, role: x.role, funder: !!x.funder, gives: 0, gets: 0, gave: [], got: [], bought: 0 } })
@@ -105,21 +105,21 @@
 
     plan.gifts.forEach(g => {
       const amt = amountOf('gifts:' + g.id + ':amount', g.amount, 'nonneg')
-      if (!byId[g.party]) errors['gifts:' + g.id + ':party'] = 'Pick a partner'
-      if (g.kind === 'inkind' && !lines[g.line]) errors['gifts:' + g.id + ':line'] = 'Pick the budget line these goods or services cover'
+      if (!byId[g.party]) errors['gifts:' + g.id + ':party'] = 'Pick a partner.'
+      if (g.kind === 'inkind' && !lines[g.line]) errors['gifts:' + g.id + ':line'] = 'Pick the budget line these goods or services cover.'
       const label = name(g.party) + ' gives ' + (g.kind === 'inkind' ? 'goods or services' : 'cash')
       if (!counted(g, label) || !byId[g.party] || amt <= 0) return
       parties[g.party].gives += amt
-      parties[g.party].gave.push({ to: 'Families program', amount: amt, what: GIFT_KIND[g.kind] })
+      parties[g.party].gave.push({ to: 'Families Program', amount: amt, what: GIFT_KIND[g.kind] })
       if (g.kind === 'inkind' && lines[g.line]) lines[g.line].inkind += amt
       flows.push({ type: g.kind === 'inkind' ? 'inkind' : 'cash', from: g.party, to: 'program', amount: amt, status: g.status, line: g.line })
     })
 
     plan.buys.forEach(b => {
       const share = amountOf('buys:' + b.id + ':share', b.share, 'pct')
-      if (!byId[b.party]) errors['buys:' + b.id + ':party'] = 'Pick a partner'
+      if (!byId[b.party]) errors['buys:' + b.id + ':party'] = 'Pick a partner.'
       const ln = lines[b.line]
-      if (!ln) { errors['buys:' + b.id + ':line'] = 'This budget line is not in the current housing scenario'; return }
+      if (!ln) { errors['buys:' + b.id + ':line'] = 'This budget line is not in the current housing scenario.'; return }
       const label = 'Program buys ' + ln.label + ' from ' + name(b.party)
       if (!counted(b, label) || !byId[b.party]) return
       const amt = ln.amount * share / 100
@@ -128,15 +128,15 @@
       if (amt <= 0) return
       parties[b.party].gets += amt
       parties[b.party].bought += amt
-      parties[b.party].got.push({ from: 'Families program', amount: amt, what: ln.label })
+      parties[b.party].got.push({ from: 'Families Program', amount: amt, what: ln.label })
       flows.push({ type: 'buy', from: 'program', to: b.party, amount: amt, status: b.status, line: b.line })
     })
 
     plan.deals.forEach(d => {
       const amt = amountOf('deals:' + d.id + ':amount', d.amount, 'nonneg')
-      if (!byId[d.from]) errors['deals:' + d.id + ':from'] = 'Pick a partner'
-      if (!byId[d.to]) errors['deals:' + d.id + ':to'] = 'Pick a partner'
-      if (byId[d.from] && d.from === d.to) errors['deals:' + d.id + ':to'] = 'A partner cannot do business with itself'
+      if (!byId[d.from]) errors['deals:' + d.id + ':from'] = 'Pick a partner.'
+      if (!byId[d.to]) errors['deals:' + d.id + ':to'] = 'Pick a partner.'
+      if (byId[d.from] && d.from === d.to) errors['deals:' + d.id + ':to'] = 'A partner cannot do business with itself.'
       const label = name(d.from) + ' to ' + name(d.to) + ': ' + (d.what || 'business')
       if (!counted(d, label) || !byId[d.from] || !byId[d.to] || d.from === d.to || amt <= 0) return
       parties[d.from].gives += amt
@@ -183,23 +183,23 @@
 
     const ok = r.ok && Object.keys(errors).length === 0
     const rules = [
-      { id: 'families', label: 'Families first', text: 'Counted partner money and goods cover the full funding required.', pass: ok && gap < 0.5,
+      { id: 'families', label: 'Families First', text: 'Counted partner money and goods cover the full funding required.', pass: ok && gap < 0.5,
         why: gap < 0.5 ? 'Covered.' : 'Short by ' + gap.toFixed(0) },
-      { id: 'balance', label: 'The books balance', text: 'Every dollar given lands in exactly one place. Total given equals total received.', pass: Math.abs(leftTotal - rightTotal) < 0.5 && Math.abs(netSum) < 0.5,
+      { id: 'balance', label: 'The Books Balance', text: 'Every dollar given lands in exactly one place. Total given equals total received.', pass: Math.abs(leftTotal - rightTotal) < 0.5 && Math.abs(netSum) < 0.5,
         why: 'Given ' + leftTotal.toFixed(0) + ', received ' + rightTotal.toFixed(0) },
-      { id: 'once', label: 'Nothing counted twice', text: 'No budget line is bought or donated past 100 percent.', pass: over.length === 0,
+      { id: 'once', label: 'Nothing Counted Twice', text: 'No budget line is bought or donated past 100 percent.', pass: over.length === 0,
         list: over.map(l => l.label) },
-      { id: 'cap', label: 'No single partner takes the pot', text: 'No partner wins more than the cap share of program spending.', pass: overCap.length === 0,
+      { id: 'cap', label: 'No Single Partner Takes the Pot', text: 'No partner wins more than the cap share of program spending.', pass: overCap.length === 0,
         list: overCap.map(q => q.name + ' ' + q.capShare.toFixed(1) + '%') },
-      { id: 'papers', label: 'Signed means a document', text: 'A deal marked signed needs a document note, or it counts as promised.', pass: demoted.length === 0,
+      { id: 'papers', label: 'Signed Means a Document', text: 'A deal marked signed needs a document note, or it counts as promised.', pass: demoted.length === 0,
         list: demoted },
-      { id: 'prices', label: 'Prices checked', text: 'Every bought line has a local quote or a published reference in the budget.', pass: unverified.length === 0,
+      { id: 'prices', label: 'Prices Checked', text: 'Every bought line has a local quote or a published reference in the budget.', pass: unverified.length === 0,
         list: unverified.map(l => l.label + ' (' + HC.STATUS_LABEL[l.st] + ')') }
     ]
     const locked = [
-      { label: 'Families never pay', text: 'There is no way to enter a charge to a family. Counseling of every kind is free and never a condition of housing or of staying housed.' },
-      { label: 'Leftover money stays with families', text: 'Money above the funding required goes to housing continuity. It cannot be assigned to a partner.' },
-      { label: 'Same numbers for everyone', text: 'The plan code changes when any number changes. Partners compare codes before they sign.' }
+      { label: 'Families Never Pay', text: 'There is no way to enter a charge to a family. Counseling of every kind is free and never a condition of housing or of staying housed.' },
+      { label: 'Leftover Money Stays with Families', text: 'Money above the funding required goes to housing continuity. It cannot be assigned to a partner.' },
+      { label: 'Same Numbers for Everyone', text: 'The plan code changes when any number changes. Partners compare codes before they sign.' }
     ]
     const passCount = rules.filter(x => x.pass).length
     const everyoneOk = list.length > 0 && list.every(q => q.state !== 'behind')

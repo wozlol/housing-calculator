@@ -8,68 +8,68 @@
 
   const STATUSES = ['unknown', 'planning assumption', 'local quote', 'published reference', 'demonstration']
   const STATUS_LABEL = {
-    'unknown': 'Not set',
-    'planning assumption': 'Planning assumption',
-    'local quote': 'Local quote',
-    'published reference': 'Published reference',
+    'unknown': 'Not Set',
+    'planning assumption': 'Planning Assumption',
+    'local quote': 'Local Quote',
+    'published reference': 'Published Reference',
     'demonstration': 'Demonstration'
   }
   // Higher means stronger evidence. Rank 2 or lower still needs checking.
   const STATUS_RANK = { 'unknown': 0, 'demonstration': 1, 'planning assumption': 2, 'published reference': 3, 'local quote': 4 }
 
   const BASES = {
-    unitMonth: 'per unit, per month',
-    month: 'fixed, per month',
-    residentDay: 'per resident day',
-    familyMonth: 'per family housed, per month',
-    once: 'one time, total',
-    unitOnce: 'one time, per unit'
+    unitMonth: 'Per Unit, per Month',
+    month: 'Fixed, per Month',
+    residentDay: 'Per Resident Day',
+    familyMonth: 'Per Family Housed, per Month',
+    once: 'One Time, Total',
+    unitOnce: 'One Time, per Unit'
   }
   const GROUPS = {
-    housing: 'Housing, recurring',
-    other: 'Other operating, recurring',
-    family: 'Family services and counseling, recurring',
-    transition: 'Housing continuity',
-    startup: 'Startup and capital, one time',
-    deposit: 'Refundable deposits, cash held'
+    housing: 'Housing, Recurring',
+    other: 'Other Operating, Recurring',
+    family: 'Family Services and Counseling, Recurring',
+    transition: 'Housing Continuity',
+    startup: 'Startup and Capital, One Time',
+    deposit: 'Refundable Deposits, Cash Held'
   }
 
   const INPUTS = [
-    { key: 'U', label: 'Homes leased', unit: 'homes, one family per home', rule: 'int1' },
-    { key: 'P', label: 'People per family', unit: 'residents, adults and children', rule: 'pos' },
-    { key: 'O', label: 'Average occupancy', unit: 'percent', rule: 'pct' },
-    { key: 'M', label: 'Duration', unit: 'months', rule: 'pos' },
-    { key: 'mealsPerDay', label: 'Meals per resident per day', unit: 'meals per resident day', rule: 'nonneg' },
-    { key: 'donatedShare', label: 'Share of meals supplied by donation', unit: 'percent of meals', rule: 'pct' },
-    { key: 'costPerMeal', label: 'Cash cost per purchased meal', unit: 'dollars per meal', rule: 'nonneg' },
-    { key: 'supplementsPerDay', label: 'Supplements or groceries', unit: 'dollars per resident day', rule: 'nonneg' },
-    { key: 'foodLogisticsMonthly', label: 'Food transport and storage', unit: 'dollars per month', rule: 'nonneg' },
-    { key: 'X', label: 'Expected repair spending paid from the reserve', unit: 'dollars for the period', rule: 'nonneg' },
-    { key: 'R', label: 'Opening repair reserve', unit: 'dollars, one time', rule: 'nonneg' },
-    { key: 'T', label: 'Contingency rate', unit: 'percent of planned spending', rule: 'pct' },
-    { key: 'F', label: 'Committed funding (confirmed money only)', unit: 'dollars for the period', rule: 'nonneg' },
-    { key: 'requested', label: 'Possible or requested funding (not confirmed)', unit: 'dollars for the period', rule: 'nonneg', req: false }
+    { key: 'U', label: 'Homes Leased', unit: 'Homes, One Family per Home', rule: 'int1' },
+    { key: 'P', label: 'People per Family', unit: 'Residents, Adults and Children', rule: 'pos' },
+    { key: 'O', label: 'Average Occupancy', unit: 'Percent', rule: 'pct' },
+    { key: 'M', label: 'Duration', unit: 'Months', rule: 'pos' },
+    { key: 'mealsPerDay', label: 'Meals per Resident per Day', unit: 'Meals per Resident Day', rule: 'nonneg' },
+    { key: 'donatedShare', label: 'Share of Meals Supplied by Donation', unit: 'Percent of Meals', rule: 'pct' },
+    { key: 'costPerMeal', label: 'Cash Cost per Purchased Meal', unit: 'Dollars per Meal', rule: 'nonneg' },
+    { key: 'supplementsPerDay', label: 'Supplements or Groceries', unit: 'Dollars per Resident Day', rule: 'nonneg' },
+    { key: 'foodLogisticsMonthly', label: 'Food Transport and Storage', unit: 'Dollars per Month', rule: 'nonneg' },
+    { key: 'X', label: 'Expected Repair Spending Paid from the Reserve', unit: 'Dollars for the Period', rule: 'nonneg' },
+    { key: 'R', label: 'Opening Repair Reserve', unit: 'Dollars, One Time', rule: 'nonneg' },
+    { key: 'T', label: 'Contingency Rate', unit: 'Percent of Planned Spending', rule: 'pct' },
+    { key: 'F', label: 'Committed Funding (Confirmed Money Only)', unit: 'Dollars for the Period', rule: 'nonneg' },
+    { key: 'requested', label: 'Possible or Requested Funding (Not Confirmed)', unit: 'Dollars for the Period', rule: 'nonneg', req: false }
   ]
   const INPUT_META = {}
   INPUTS.forEach(m => { INPUT_META[m.key] = m })
 
   const WS_ITEMS = [
-    { id: 'site', label: 'Specific sites or properties identified' },
-    { id: 'avail', label: 'Units actually available, in the number needed' },
-    { id: 'ready', label: 'Time until move-in ready, with a source' },
-    { id: 'condition', label: 'Property condition checked on site' },
-    { id: 'approvals', label: 'Zoning and approvals needed, and their status' },
-    { id: 'utilities', label: 'Utilities and internet available or connectable' },
-    { id: 'access', label: 'Accessibility checked for residents who need it' },
-    { id: 'fit', label: 'Enough bedrooms for the families served' },
-    { id: 'school', label: 'Near schools, childcare and transit' },
-    { id: 'sanitation', label: 'Cleaning, repair and turnover plan' },
-    { id: 'owner', label: 'Owner or landlord willing, in writing' },
-    { id: 'quotes', label: 'Cost lines backed by local quotes' }
+    { id: 'site', label: 'Specific Sites or Properties Identified' },
+    { id: 'avail', label: 'Units Actually Available, in the Number Needed' },
+    { id: 'ready', label: 'Time Until Move-In Ready, with a Source' },
+    { id: 'condition', label: 'Property Condition Checked on Site' },
+    { id: 'approvals', label: 'Zoning and Approvals Needed, and Their Status' },
+    { id: 'utilities', label: 'Utilities and Internet Available or Connectable' },
+    { id: 'access', label: 'Accessibility Checked for Residents Who Need It' },
+    { id: 'fit', label: 'Enough Bedrooms for the Families Served' },
+    { id: 'school', label: 'Near Schools, Childcare and Transit' },
+    { id: 'sanitation', label: 'Cleaning, Repair and Turnover Plan' },
+    { id: 'owner', label: 'Owner or Landlord Willing, in Writing' },
+    { id: 'quotes', label: 'Cost Lines Backed by Local Quotes' }
   ]
   const WS_VALUES = { unknown: 'Unknown', yes: 'Yes', partly: 'Partly', no: 'No' }
 
-  const SCEN_NAMES = { apartments: 'Apartments', motel: 'Motel rooms', prefab: 'Prefab homes' }
+  const SCEN_NAMES = { apartments: 'Apartments', motel: 'Motel Rooms', prefab: 'Prefab Homes' }
 
   // ---------- reading numbers ----------
   function read(v) {
@@ -84,10 +84,10 @@
     return { k: 'bad' }
   }
   function check(rule, n) {
-    if (rule === 'int1') return (!Number.isInteger(n) || n < 1) ? 'Whole number, 1 or more' : ''
-    if (rule === 'pos') return n <= 0 ? 'Must be more than zero' : ''
-    if (rule === 'pct') return (n < 0 || n > 100) ? 'Enter 0 to 100' : ''
-    return n < 0 ? 'Cannot be negative' : ''
+    if (rule === 'int1') return (!Number.isInteger(n) || n < 1) ? 'Whole number, 1 or more.' : ''
+    if (rule === 'pos') return n <= 0 ? 'Must be more than zero.' : ''
+    if (rule === 'pct') return (n < 0 || n > 100) ? 'Enter 0 to 100.' : ''
+    return n < 0 ? 'Cannot be negative.' : ''
   }
 
   // ---------- scenario data ----------
@@ -100,47 +100,47 @@
   }
 
   const PREFAB_LINES = [
-    ['acquisition', 'startup', 'Unit purchase or acquisition', 'once'],
-    ['delivery', 'startup', 'Delivery and installation', 'once'],
-    ['siteWork', 'startup', 'Site work', 'once'],
-    ['land', 'startup', 'Land purchase', 'once'],
+    ['acquisition', 'startup', 'Unit Purchase or Acquisition', 'once'],
+    ['delivery', 'startup', 'Delivery and Installation', 'once'],
+    ['siteWork', 'startup', 'Site Work', 'once'],
+    ['land', 'startup', 'Land Purchase', 'once'],
     ['foundations', 'startup', 'Foundations', 'once'],
-    ['utilityConn', 'startup', 'Utility connections', 'once'],
-    ['approvals', 'startup', 'Permits and approvals', 'once'],
-    ['landLease', 'housing', 'Recurring land lease', 'month'],
-    ['financing', 'housing', 'Recurring financing cost (interest and fees only)', 'month']
+    ['utilityConn', 'startup', 'Utility Connections', 'once'],
+    ['approvals', 'startup', 'Permits and Approvals', 'once'],
+    ['landLease', 'housing', 'Recurring Land Lease', 'month'],
+    ['financing', 'housing', 'Recurring Financing Cost (Interest and Fees Only)', 'month']
   ]
 
   // Family services. Counseling of every kind is free to families and never a condition of housing.
   const FAMILY_LINES = [
     ['childcare', 'Childcare'],
-    ['schoolTransport', 'School transport'],
-    ['counselOutside', 'Outside counseling sessions, free to families, never required']
+    ['schoolTransport', 'School Transport'],
+    ['counselOutside', 'Outside Counseling Sessions, Free to Families, Never Required']
   ]
   const COUNSEL_STAFF = [
-    ['counselSubstance', 'Counseling: drug and alcohol, free, never required'],
-    ['counselMental', 'Counseling: mental health and family, free, never required'],
-    ['counselMoney', 'Counseling: money, jobs and benefits, free, never required']
+    ['counselSubstance', 'Counseling: Drug and Alcohol, Free, Never Required'],
+    ['counselMental', 'Counseling: Mental Health and Family, Free, Never Required'],
+    ['counselMoney', 'Counseling: Money, Jobs and Benefits, Free, Never Required']
   ]
 
   function makeScenario(kind, demo) {
     const s = { kind, name: SCEN_NAMES[kind], inputs: {}, lines: [], staff: [] }
     INPUTS.forEach(m => { s.inputs[m.key] = newField() })
-    s.lines.push(mkLine('rent', 'housing', kind === 'motel' ? 'Rent or room rate per leased room' : 'Rent per leased unit', 'unitMonth'))
-    s.lines.push(mkLine('utilities', 'housing', 'Utilities and internet', 'unitMonth'))
+    s.lines.push(mkLine('rent', 'housing', kind === 'motel' ? 'Rent or Room Rate per Leased Room' : 'Rent per Leased Unit', 'unitMonth'))
+    s.lines.push(mkLine('utilities', 'housing', 'Utilities and Internet', 'unitMonth'))
     if (kind === 'prefab') PREFAB_LINES.forEach(d => s.lines.push(mkLine(d[0], d[1], d[2], d[3])))
     s.lines.push(mkLine('insurance', 'other', 'Insurance', 'month'))
     s.lines.push(mkLine('admin', 'other', 'Administration', 'month'))
-    s.lines.push(mkLine('maintenance', 'other', 'Maintenance not paid from the repair reserve', 'month'))
-    s.lines.push(mkLine('otherRecurring', 'other', 'Other recurring costs', 'month'))
-    s.lines.push(mkLine('furnishings', 'startup', 'Furnishings, equipment and setup', 'once'))
-    s.lines.push(mkLine('deposits', 'deposit', 'Refundable deposits', 'once'))
+    s.lines.push(mkLine('maintenance', 'other', 'Maintenance Not Paid from the Repair Reserve', 'month'))
+    s.lines.push(mkLine('otherRecurring', 'other', 'Other Recurring Costs', 'month'))
+    s.lines.push(mkLine('furnishings', 'startup', 'Furnishings, Equipment and Setup', 'once'))
+    s.lines.push(mkLine('deposits', 'deposit', 'Refundable Deposits', 'once'))
     FAMILY_LINES.forEach(d => s.lines.push(mkLine(d[0], 'family', d[1], 'familyMonth')))
-    s.lines.push(mkLine('transition', 'transition', 'Support or transition costs so residents do not lose housing abruptly when the period ends', 'once'))
-    s.staff.push(mkStaff('support', 'Resident support'))
-    s.staff.push(mkStaff('peer', 'Peer support'))
-    s.staff.push(mkStaff('property', 'Property coordination'))
-    s.staff.push(mkStaff('food', 'Food handling'))
+    s.lines.push(mkLine('transition', 'transition', 'Support or Transition Costs So Residents Do Not Lose Housing Abruptly When the Period Ends', 'once'))
+    s.staff.push(mkStaff('support', 'Resident Support'))
+    s.staff.push(mkStaff('peer', 'Peer Support'))
+    s.staff.push(mkStaff('property', 'Property Coordination'))
+    s.staff.push(mkStaff('food', 'Food Handling'))
     COUNSEL_STAFF.forEach(d => s.staff.push(mkStaff(d[0], d[1])))
     if (demo) applyDemo(s, kind)
     return s
@@ -185,27 +185,27 @@
 
   function defaultChecklist() {
     const rows = [
-      ['Housing agreements', 'Written agreement with each property owner or landlord'],
-      ['Housing agreements', 'Tenant rights and lease terms reviewed under local law'],
+      ['Housing Agreements', 'Written agreement with each property owner or landlord'],
+      ['Housing Agreements', 'Tenant rights and lease terms reviewed under local law'],
       ['Funding', 'Committed funding confirmed in writing'],
       ['Funding', 'Money set aside for housing continuity after the period ends'],
-      ['Resident support', 'Support staff hired or assigned, with coverage hours set'],
-      ['Resident support', 'Way to help residents complete required paperwork'],
+      ['Resident Support', 'Support staff hired or assigned, with coverage hours set'],
+      ['Resident Support', 'Way to help residents complete required paperwork'],
     ['Counseling', 'Counseling of every kind offered free, and never a condition of housing or of staying housed'],
-    ['Family services', 'Childcare and school transport arranged for every child'],
+    ['Family Services', 'Childcare and school transport arranged for every child'],
     ['Partners', 'Each partner deal signed, with the document filed and its plan code noted'],
-      ['Rent payment', 'Who pays rent, and on what day each month'],
+      ['Rent Payment', 'Who pays rent, and on what day each month'],
       ['Repairs', 'Repair reserve funded and held'],
       ['Repairs', 'Repair vendor and response time agreed'],
       ['Repairs', 'Process for repaying an owner for damage'],
-      ['Food deliveries and storage', 'Food source confirmed in writing'],
-      ['Food deliveries and storage', 'Safe storage, labeling and handling set up and staff trained'],
-      ['Backup food', 'Backup food plan when a delivery fails'],
-      ['Complaints and emergencies', 'How residents and neighbors raise a complaint'],
-      ['Complaints and emergencies', 'Emergency contacts and steps posted'],
-      ['Housing continuity', 'Plan for each resident when the funding period ends']
+      ['Food Deliveries and Storage', 'Food source confirmed in writing'],
+      ['Food Deliveries and Storage', 'Safe storage, labeling and handling set up and staff trained'],
+      ['Backup Food', 'Backup food plan when a delivery fails'],
+      ['Complaints and Emergencies', 'How residents and neighbors raise a complaint'],
+      ['Complaints and Emergencies', 'Emergency contacts and steps posted'],
+      ['Housing Continuity', 'Plan for each resident when the funding period ends']
     ]
-    return rows.map((r, i) => ({ id: 'c' + i, area: r[0], item: r[1], who: '', status: 'Not started', evidence: '' }))
+    return rows.map((r, i) => ({ id: 'c' + i, area: r[0], item: r[1], who: '', status: 'Not Started', evidence: '' }))
   }
 
   // ---------- reading and writing one field by key ----------
@@ -253,7 +253,7 @@
     function rd(key, label, v, rule, req, st, doTrack) {
       const r = read(v)
       if (r.k === 'bad') {
-        if (!skip) errors[key] = 'Enter a number'
+        if (!skip) errors[key] = 'Enter a number.'
         return 0
       }
       if (r.k === 'unknown') {
@@ -322,13 +322,13 @@
     const logistics = n.foodLogisticsMonthly * M
     const mealRank = Math.min.apply(null, ['mealsPerDay', 'donatedShare', 'costPerMeal'].map(k => STATUS_RANK[s.inputs[k].st]))
     const mealSt = Object.keys(STATUS_RANK).find(k => STATUS_RANK[k] === mealRank)
-    items.push({ key: 'in:costPerMeal', label: 'Meals purchased', group: 'food', amount: mealCost, st: mealSt, src: s.inputs.costPerMeal.src, hasValue: read(s.inputs.costPerMeal.v).k === 'ok' })
-    items.push({ key: 'in:supplementsPerDay', label: 'Supplements or groceries', group: 'food', amount: supplements, st: s.inputs.supplementsPerDay.st, src: s.inputs.supplementsPerDay.src, hasValue: read(s.inputs.supplementsPerDay.v).k === 'ok' })
-    items.push({ key: 'in:foodLogisticsMonthly', label: 'Food transport and storage', group: 'food', amount: logistics, st: s.inputs.foodLogisticsMonthly.st, src: s.inputs.foodLogisticsMonthly.src, hasValue: read(s.inputs.foodLogisticsMonthly.v).k === 'ok' })
+    items.push({ key: 'in:costPerMeal', label: 'Meals Purchased', group: 'food', amount: mealCost, st: mealSt, src: s.inputs.costPerMeal.src, hasValue: read(s.inputs.costPerMeal.v).k === 'ok' })
+    items.push({ key: 'in:supplementsPerDay', label: 'Supplements or Groceries', group: 'food', amount: supplements, st: s.inputs.supplementsPerDay.st, src: s.inputs.supplementsPerDay.src, hasValue: read(s.inputs.supplementsPerDay.v).k === 'ok' })
+    items.push({ key: 'in:foodLogisticsMonthly', label: 'Food Transport and Storage', group: 'food', amount: logistics, st: s.inputs.foodLogisticsMonthly.st, src: s.inputs.foodLogisticsMonthly.src, hasValue: read(s.inputs.foodLogisticsMonthly.v).k === 'ok' })
     A += staffTotal + mealCost + supplements + logistics
 
     const X = n.X, Rr = n.R, T = n.T / 100
-    items.push({ key: 'in:X', label: 'Expected repairs paid from the reserve', group: 'repairs', amount: X, st: s.inputs.X.st, src: s.inputs.X.src, hasValue: read(s.inputs.X.v).k === 'ok' })
+    items.push({ key: 'in:X', label: 'Expected Repairs Paid from the Reserve', group: 'repairs', amount: X, st: s.inputs.X.st, src: s.inputs.X.src, hasValue: read(s.inputs.X.v).k === 'ok' })
     const E = A + S + X
     const C = T * E
     const B = A + S + H + Rr + C
@@ -429,7 +429,7 @@
         if (gapWith(c => setV(c, 'in:U', u)) <= 0.005) { found = u; break }
       }
       out.push({
-        id: 'units', from: base.cap.U, to: found, reachable: found !== null,
+        id: 'Units', from: base.cap.U, to: found, reachable: found !== null,
         residentsFrom: base.avgRes, residentsTo: found === null ? null : found * base.cap.P * base.cap.O / 100
       })
     }
