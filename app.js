@@ -996,8 +996,8 @@
     h += '<li><b>Partners get back.</b> The program buys a share of a budget line from a partner, such as rent or meals. Partners also give each other business. This is how a partner that gives earns it back.</li>'
     h += '<li><b>Flow map.</b> Left side: what each partner puts in. Right side: the business each partner gets back and its net. Both sides always add up to the same total. Red means not covered yet.</li>'
     h += '<li><b>Rules.</b> Six fair play rules are checked on every change. Three more are built into the math and cannot be turned off.</li>'
-    h += '<li><b>Plan code.</b> A 12-character code made from every number in the budget and the plan. Change one dollar and the code changes.</li>' +
-      '<li><b>Prompt.</b> Copies the plan, the rules and the open business into a prompt for your AI assistant. It then works with you, in chat or by voice, on a deal where what you put in comes back as business through another partner.</li></ol>'
+    h += '<li><b>Plan code.</b> A 12-character code made from every number in the budget and the plan. Change any dollar and this code changes. When two people see the same code, they are looking at exactly the same plan, so write it on every agreement. The code proves a match but cannot reopen a plan. To reopen one, use Copy Share Link or Save File.</li>' +
+      '<li><b>Prompt.</b> Copies the plan, the rules and the open business into a prompt for your AI assistant. It then works with you, in chat or by voice, on a deal where what you put in comes back as business through another partner. Paste the plan it writes back into the Prompt page and press Load Plan to see it in the calculator.</li></ol>'
 
     h += '<h2>The Rules</h2><table><tbody>'
     const rules = [
@@ -1035,6 +1035,32 @@
     h += '<li>No family names or personal information are entered or stored. Entries stay in this browser unless you save a file or copy a share link.</li></ul>'
     h += `<p>${back}</p></div>`
     $('#tab-about').innerHTML = h
+  }
+
+  // ---------- reading a plan written by an assistant ----------
+  function readPlan(o) {
+    if (o && o.plan && !Array.isArray(o.parties)) o = o.plan
+    if (!o || !Array.isArray(o.parties)) return null
+    const str = v => (v === null || v === undefined) ? '' : String(v)
+    const num = v => (v === null || v === undefined || v === '') ? null : v
+    const status = v => (['signed', 'promised', 'idea'].includes(v) ? v : 'idea')
+    const ids = new Set()
+    const id = (v, pre) => { let x = str(v) || pre + Math.random().toString(36).slice(2, 8); while (ids.has(x)) x += 'x'; ids.add(x); return x }
+    const plan = {
+      cap: num(o.cap) === null ? 35 : o.cap,
+      gapFrom: o.gapFrom === 'entered' ? 'entered' : 'partners',
+      promised: !!o.promised,
+      parties: o.parties.map(q => ({ id: id(q.id, 'p'), name: str(q.name) || 'New Partner', role: HP.ROLES.find(r => r.toLowerCase() === str(q.role).toLowerCase()) || 'Other', funder: !!q.funder })),
+      gifts: (o.gifts || []).map(g => ({ id: id(g.id, 'g'), party: str(g.party), kind: g.kind === 'inkind' ? 'inkind' : 'cash', line: str(g.line), amount: num(g.amount), status: status(g.status), note: str(g.note) })),
+      buys: (o.buys || []).map(b => ({ id: id(b.id, 'b'), line: str(b.line), party: str(b.party), share: num(b.share), status: status(b.status), note: str(b.note) })),
+      deals: (o.deals || []).map(d => ({ id: id(d.id, 'd'), from: str(d.from), to: str(d.to), what: str(d.what), amount: num(d.amount), status: status(d.status), note: str(d.note) }))
+    }
+    return plan
+  }
+  function planFromText(t) {
+    const a = t.indexOf('{'), b = t.lastIndexOf('}')
+    if (a < 0 || b <= a) return null
+    try { return readPlan(JSON.parse(t.slice(a, b + 1))) } catch (e) { return null }
   }
 
   // ---------- prompt for an AI assistant ----------
@@ -1099,6 +1125,21 @@
     add('Fair Play Rules Right Now')
     p.rules.forEach(x => add(`- ${x.pass ? 'Pass' : 'Fail'}: ${x.label}.`))
     add('')
+    add('Handing a Plan Back to the Calculator')
+    add('The calculator can load a plan you write. When we agree on deals, give me the whole updated plan as one JSON code block in exactly the format of the current plan below. Keep every existing id and give each new item a new unique id.')
+    add('- parties: id, name, role (one of: ' + HP.ROLES.join(', ') + '), funder (true only for a public funder that expects no business back).')
+    add('- gifts, what partners put in: id, party (a party id), kind (cash or inkind), line (a budget line key, needed for inkind), amount (dollars for the whole period), status, note.')
+    add('- buys, business the program buys: id, line (a budget line key), party, share (percent of that line), status, note.')
+    add('- deals, business between partners: id, from, to (party ids), what, amount, status, note.')
+    add('- status is signed, promised or idea. Only use signed when I tell you a document was signed, and put the document name in note. Otherwise use promised or idea.')
+    add('- Budget line keys: ' + p.lines.map(l => `${l.key} = ${l.label}`).join('; ') + '.')
+    add('I will paste your JSON into the Prompt page of the calculator and press Load Plan, or save it as a .json file and use Open File. The public code that reads this format is at https://github.com/wozlol/housing-calculator (see partners.js).')
+    add('')
+    add('Current Plan as Data')
+    add('```json')
+    add(JSON.stringify({ cap: pl.cap, gapFrom: pl.gapFrom, promised: pl.promised, parties: pl.parties, gifts: pl.gifts, buys: pl.buys, deals: pl.deals }, null, 1))
+    add('```')
+    add('')
     add('Begin by asking me who I am.')
     return L.join('\n')
   }
@@ -1110,6 +1151,10 @@
     h += '<p><button type="button" class="primary" data-act="copyprompt">Copy Prompt</button> <span class="small muted" id="prompt-note"></span></p>'
     h += `<textarea id="prompt-text" class="prompt" readonly aria-label="Prompt">${esc(promptText())}</textarea>`
     h += '<p class="small muted">The prompt holds the numbers and partner names in this plan, never family information. Check what you paste before you share it with any service.</p>'
+    h += '<h2>Paste a Plan from Your Assistant</h2>'
+    h += '<p>When your assistant gives you an updated plan, paste its whole answer here and press Load Plan. The partners and deals in the calculator are replaced, the budget stays as it is, and Undo is available.</p>'
+    h += '<textarea id="plan-paste" class="prompt paste" aria-label="Plan from your assistant" placeholder="Paste the plan here"></textarea>'
+    h += '<p><button type="button" class="primary" data-act="loadplan">Load Plan</button> <span class="small muted" id="plan-note"></span></p>'
     h += `<p>${back}</p></div>`
     $('#tab-prompt').innerHTML = h
   }
@@ -1234,6 +1279,17 @@
     const act = el.dataset.act
     if (!act) return
     if (act === 'aboutback') { showTab(aboutFrom); window.scrollTo(0, aboutY); return }
+    if (act === 'loadplan') {
+      const plan = planFromText($('#plan-paste').value)
+      if (!plan) { $('#plan-note').textContent = 'No plan found. Paste the JSON block your assistant gave you.'; return }
+      takeSnapshot()
+      state.plan = plan
+      save(); compute()
+      const n = Object.keys(HP.calc(plan, ar()).errors).length
+      showTab('partners'); window.scrollTo(0, 0); renderStrip()
+      toast(n ? `Plan loaded. ${n} entries need fixing, marked in red. Undo is available.` : 'Plan loaded from your assistant. Undo is available.')
+      return
+    }
     if (act === 'copyprompt') {
       const ta = $('#prompt-text'), note = $('#prompt-note')
       const done = () => { note.textContent = 'Copied. Paste it into your AI assistant.' }
@@ -1340,12 +1396,21 @@
     const rd = new FileReader()
     rd.onload = () => {
       try {
-        const st = normalize(JSON.parse(rd.result))
-        if (!st) throw new Error('bad')
+        const obj = JSON.parse(rd.result)
+        const st = normalize(obj)
+        if (st) {
+          takeSnapshot()
+          state = st
+          save(); renderAll()
+          toast('File opened. Undo is available.')
+          return
+        }
+        const plan = readPlan(obj)
+        if (!plan) throw new Error('bad')
         takeSnapshot()
-        state = st
+        state.plan = plan
         save(); renderAll()
-        toast('File opened. Undo is available.')
+        toast('Plan opened. The budget stays as it was. Undo is available.')
       } catch (err) { toast('That file is not a calculator file.') }
     }
     rd.readAsText(f)

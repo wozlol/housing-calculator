@@ -29,8 +29,8 @@ header { background: var(--card); }
 button, .filebtn { font: inherit; padding: 5px 10px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
 button:hover, .filebtn:hover { border-color: var(--accent); }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
-.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.filebtn { position: relative; display: inline-block; }
+.filebtn input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.filebtn { position: relative; display: inline-block; overflow: hidden; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.soft { background: #dbeafc; color: #0b5cad; border-color: #8fb8e8; font-weight: 600; }
 button.soft:hover { background: #c9def8; border-color: var(--accent); }
@@ -149,6 +149,7 @@ body.about-open #foot { max-width: 760px; padding-left: 0; padding-right: 0; }
 .about li { margin: 6px 0; }
 .about td { vertical-align: top; padding: 8px; }
 textarea.prompt { min-height: 460px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+textarea.prompt.paste { min-height: 160px; }
 
 #foot { margin-top: 28px; padding-top: 12px; padding-bottom: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 #foot a { color: var(--accent); }
