@@ -11,4 +11,4 @@ A planning calculator for housing unhoused families in Las Vegas with meals, chi
 
 The demonstration values and demonstration partners are invented, not prices or real commitments. The spec for the math is in `Las_Vegas_Project_Context_and_Calculator_Instructions.txt`.
 
-Hosting: GitHub Pages, branch root.
+Hosting: https://woz.lol/housing/ is the main copy. GitHub Pages, branch root, is a second copy that points search engines to woz.lol.
