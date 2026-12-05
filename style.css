@@ -32,6 +32,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .filebtn { position: relative; display: inline-block; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.soft { background: #dbeafc; color: #0b5cad; border-color: #8fb8e8; font-weight: 600; }
+button.soft:hover { background: #c9def8; border-color: var(--accent); }
 button.linkish { border: 0; background: none; color: var(--accent); padding: 0 4px; text-decoration: underline; }
 #toast { min-height: 18px; font-size: 13px; color: var(--good); }
 
