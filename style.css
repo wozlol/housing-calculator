@@ -22,7 +22,8 @@ p { margin: 6px 0; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
-header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+header { background: var(--card); }
+#stripbar { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .titlebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 button, .filebtn { font: inherit; padding: 5px 10px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
@@ -38,7 +39,7 @@ button.linkish { border: 0; background: none; color: var(--accent); padding: 0 4
 .scen button { border-radius: 6px 6px 0 0; border-bottom: 0; font-weight: 600; }
 .scen button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-#strip { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 8px 0 10px; border-top: 1px solid var(--line); }
+#strip { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 8px 0 10px; }
 #strip .s { min-width: 150px; }
 #strip .s b { display: block; font-size: 19px; }
 #strip .s b.bad { color: var(--bad); }
@@ -138,7 +139,7 @@ ul.rules { list-style: none; padding: 0; margin: 6px 0; }
 ul.rules li { margin: 7px 0; }
 .lock { color: var(--accent); font-weight: 700; }
 
-body.about-open header, body.about-open nav#tabs, body.about-open #banner { display: none; }
+body.about-open header, body.about-open #stripbar, body.about-open nav#tabs, body.about-open #banner { display: none; }
 body.about-open #foot { max-width: 760px; padding-left: 0; padding-right: 0; }
 .about { max-width: 760px; margin: 0 auto; padding: 24px 0 48px; font-size: 16px; line-height: 1.6; }
 .about h1 { font-size: 26px; margin: 18px 0 8px; }
@@ -157,6 +158,11 @@ body.about-open #foot { max-width: 760px; padding-left: 0; padding-right: 0; }
   #printOnly h2 { font-size: 14px; margin-top: 14px; }
 }
 @media (max-width: 700px) {
+  #strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; padding: 5px 0 6px; }
+  #strip .s { min-width: 0; }
+  #strip .s b { font-size: 15px; }
+  #strip .s span { font-size: 10px; line-height: 1.2; display: block; }
+  #strip .s b.code { font-size: 11px; }
   .lever { grid-template-columns: 1fr; }
   input.v { width: 100px; }
 }
